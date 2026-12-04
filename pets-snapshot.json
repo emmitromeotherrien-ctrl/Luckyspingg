@@ -1,0 +1,386 @@
+[
+ {
+  "slug": "headless-horseman",
+  "name": "Headless Horseman",
+  "value": 105000,
+  "demand": 3
+ },
+ {
+  "slug": "the-flying-dutchman",
+  "name": "The Flying Dutchman",
+  "value": 90000,
+  "demand": 3
+ },
+ {
+  "slug": "bloodborne-ruler",
+  "name": "Bloodborne Ruler",
+  "value": 75000,
+  "demand": 0
+ },
+ {
+  "slug": "chronos",
+  "name": "Chronos",
+  "value": 60000,
+  "demand": 3
+ },
+ {
+  "slug": "release-trophy",
+  "name": "Release Trophy",
+  "value": 60000,
+  "demand": 3
+ },
+ {
+  "slug": "peace-keeper",
+  "name": "Peace Keeper",
+  "value": 55000,
+  "demand": 2
+ },
+ {
+  "slug": "time-paradox",
+  "name": "Time Paradox",
+  "value": 35000,
+  "demand": 1
+ },
+ {
+  "slug": "reigning-taco",
+  "name": "Reigning Taco",
+  "value": 18000,
+  "demand": 3
+ },
+ {
+  "slug": "sanguine-heart",
+  "name": "Sanguine Heart",
+  "value": 14000,
+  "demand": 3
+ },
+ {
+  "slug": "dark-cat",
+  "name": "Dark Cat",
+  "value": 13000,
+  "demand": 3
+ },
+ {
+  "slug": "neon-cat",
+  "name": "Neon Cat",
+  "value": 11500,
+  "demand": 3
+ },
+ {
+  "slug": "malevolent-treat",
+  "name": "Malevolent Treat",
+  "value": 10000,
+  "demand": 2
+ },
+ {
+  "slug": "dreadhook",
+  "name": "Dreadhook",
+  "value": 9000,
+  "demand": 2
+ },
+ {
+  "slug": "hallow-lord",
+  "name": "Hallow Lord",
+  "value": 6750,
+  "demand": 2
+ },
+ {
+  "slug": "colossal-sea-terror",
+  "name": "Colossal Sea Terror",
+  "value": 4500,
+  "demand": 1
+ },
+ {
+  "slug": "phantom-mirror",
+  "name": "Phantom Mirror",
+  "value": 4100,
+  "demand": 3
+ },
+ {
+  "slug": "enigma",
+  "name": "Enigma",
+  "value": 4000,
+  "demand": 2
+ },
+ {
+  "slug": "king-of-hell",
+  "name": "King Of Hell",
+  "value": 3900,
+  "demand": 3
+ },
+ {
+  "slug": "nevermore",
+  "name": "Nevermore",
+  "value": 3900,
+  "demand": 2
+ },
+ {
+  "slug": "falls-devourer",
+  "name": "Falls Devourer",
+  "value": 3000,
+  "demand": 1
+ },
+ {
+  "slug": "timekeeper",
+  "name": "Timekeeper",
+  "value": 2750,
+  "demand": 1
+ },
+ {
+  "slug": "witches-hat",
+  "name": "Witches Hat",
+  "value": 2600,
+  "demand": 3
+ },
+ {
+  "slug": "king-kraken",
+  "name": "King Kraken",
+  "value": 2500,
+  "demand": 2
+ },
+ {
+  "slug": "blazing-sovereign",
+  "name": "Blazing Sovereign",
+  "value": 2500,
+  "demand": 1
+ },
+ {
+  "slug": "30m-candycorn-dragon",
+  "name": "30M Candycorn Dragon",
+  "value": 1850,
+  "demand": 4
+ },
+ {
+  "slug": "lucky-horseshoe",
+  "name": "Lucky Horseshoe",
+  "value": 1450,
+  "demand": 3
+ },
+ {
+  "slug": "vanguard",
+  "name": "Vanguard",
+  "value": 1200,
+  "demand": 1
+ },
+ {
+  "slug": "riftshard",
+  "name": "Riftshard",
+  "value": 800,
+  "demand": 1
+ },
+ {
+  "slug": "operating-system-obliterated",
+  "name": "Operating System OBLITERATED",
+  "value": 425,
+  "demand": 4
+ },
+ {
+  "slug": "winged-cursed-captain",
+  "name": "Winged Cursed Captain",
+  "value": 425,
+  "demand": 3
+ },
+ {
+  "slug": "abyssal-admiral",
+  "name": "Abyssal Admiral",
+  "value": 400,
+  "demand": 3
+ },
+ {
+  "slug": "cornucopia",
+  "name": "Cornucopia",
+  "value": 400,
+  "demand": 3
+ },
+ {
+  "slug": "30m-imperfection",
+  "name": "30M Imperfection",
+  "value": 300,
+  "demand": 3
+ },
+ {
+  "slug": "prestige",
+  "name": "Prestige",
+  "value": 250,
+  "demand": 2
+ },
+ {
+  "slug": "party-doggy",
+  "name": "Party Doggy",
+  "value": 250,
+  "demand": 2
+ },
+ {
+  "slug": "sand-sovereign",
+  "name": "Sand Sovereign",
+  "value": 90,
+  "demand": 3
+ },
+ {
+  "slug": "shinigami",
+  "name": "Shinigami",
+  "value": 90,
+  "demand": 3
+ },
+ {
+  "slug": "soul-hunter",
+  "name": "Soul Hunter",
+  "value": 90,
+  "demand": 3
+ },
+ {
+  "slug": "void-overseer",
+  "name": "Void Overseer",
+  "value": 90,
+  "demand": 3
+ },
+ {
+  "slug": "frigidus",
+  "name": "Frigidus",
+  "value": 65,
+  "demand": 2
+ },
+ {
+  "slug": "pumpkin-pie",
+  "name": "Pumpkin Pie",
+  "value": 65,
+  "demand": 3
+ },
+ {
+  "slug": "tidebreaker",
+  "name": "Tidebreaker",
+  "value": 65,
+  "demand": 3
+ },
+ {
+  "slug": "deadeye",
+  "name": "Deadeye",
+  "value": 50,
+  "demand": 3
+ },
+ {
+  "slug": "ice-age-specter",
+  "name": "Ice Age Specter",
+  "value": 45,
+  "demand": 3
+ },
+ {
+  "slug": "crimson-rose-knight",
+  "name": "Crimson Rose Knight",
+  "value": 40,
+  "demand": 3
+ },
+ {
+  "slug": "ghost-mate",
+  "name": "Ghost Mate",
+  "value": 40,
+  "demand": 3
+ },
+ {
+  "slug": "glacial-dragon",
+  "name": "Glacial Dragon",
+  "value": 40,
+  "demand": 2
+ },
+ {
+  "slug": "high-noon",
+  "name": "High Noon",
+  "value": 40,
+  "demand": 3
+ },
+ {
+  "slug": "royal-crown",
+  "name": "Royal Crown",
+  "value": 40,
+  "demand": 3
+ },
+ {
+  "slug": "tyrannosaurus-rex",
+  "name": "Tyrannosaurus Rex",
+  "value": 40,
+  "demand": 2
+ },
+ {
+  "slug": "nameless-diety",
+  "name": "Nameless Diety",
+  "value": 35,
+  "demand": 2
+ },
+ {
+  "slug": "autumn-warden",
+  "name": "Autumn Warden",
+  "value": 35,
+  "demand": 2
+ },
+ {
+  "slug": "cinder-eye",
+  "name": "Cinder Eye",
+  "value": 35,
+  "demand": 2
+ },
+ {
+  "slug": "crystal-guardian",
+  "name": "Crystal Guardian",
+  "value": 35,
+  "demand": 2
+ },
+ {
+  "slug": "diamond-piercer",
+  "name": "Diamond Piercer",
+  "value": 35,
+  "demand": 2
+ },
+ {
+  "slug": "flame-fungi",
+  "name": "Flame Fungi",
+  "value": 35,
+  "demand": 2
+ },
+ {
+  "slug": "inferno-dragon",
+  "name": "Inferno Dragon",
+  "value": 35,
+  "demand": 2
+ },
+ {
+  "slug": "oaisis-spirit",
+  "name": "Oaisis Spirit",
+  "value": 35,
+  "demand": 2
+ },
+ {
+  "slug": "sharkie",
+  "name": "Sharkie",
+  "value": 35,
+  "demand": 2
+ },
+ {
+  "slug": "void-wraith",
+  "name": "Void Wraith",
+  "value": 35,
+  "demand": 2
+ },
+ {
+  "slug": "30m-cursed-gift",
+  "name": "30M Cursed Gift",
+  "value": 30,
+  "demand": 1
+ },
+ {
+  "slug": "thanksgiving-turkey",
+  "name": "Thanksgiving Turkey",
+  "value": 30,
+  "demand": 2
+ },
+ {
+  "slug": "operating-system-evo",
+  "name": "Operating System Evo",
+  "value": 15,
+  "demand": 2
+ },
+ {
+  "slug": "operating-system",
+  "name": "Operating System",
+  "value": 5,
+  "demand": 1
+ }
+]
