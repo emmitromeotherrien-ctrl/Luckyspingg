@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LuckySpin.gg</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky top bar with tabs; each tab is a view. Play = bet builder + wheel, then open bets and results. Single dark look: black, signal red, coin gold. */
+:root{color-scheme:dark;--bg:#0a0506;--bar:#0e0607;--panel:#150a0c;--line:#3b161b;--red:#d91f2b;--red-hi:#ff4650;--gold:#f0a63a;--gold-hi:#ffd27d;--text:#f7eded;--muted:#b69d9b;--ok:#46dc8a;--display:"Space Grotesk",system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 380px at 68% -120px,#3a0a10 0,transparent 70%),var(--bg);background-color:var(--bg);color:var(--text);font:14px/1.45 var(--body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:10}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+[hidden]{display:none!important}
+.muted,.sub{color:var(--muted)}.sub{font-size:12px}
+.sub a{color:var(--red-hi);font-weight:600}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.i{display:inline-block;vertical-align:-3px}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bar);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:0 auto;min-height:62px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding-block:8px}
+.logo{display:flex;align-items:center;gap:9px;flex:none}
+.logo svg{width:34px;height:34px;fill:var(--red-hi);filter:drop-shadow(0 0 6px #ff465066)}
+.logo-t{font:700 21px/1 var(--display);letter-spacing:-.4px;display:block}
+.logo-t b{color:var(--red-hi);font-weight:700}
+.logo-t small{display:block;font:500 10px/1 var(--body);color:var(--muted);margin-top:4px}
+.logo-t small::before{content:"◆ ";color:var(--red-hi)}
+nav{display:flex;gap:4px}
+.nav{padding:9px 15px;border-radius:6px;color:#d9c6c4;font-weight:500;font-size:13px;position:relative;white-space:nowrap}
+.nav:hover{color:#fff}
+.nav.on{background:#3a0f14;color:#fff;font-weight:600}
+.nav.on::after{content:"";position:absolute;left:12px;right:12px;bottom:-9px;height:2px;background:var(--red-hi)}
+.right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.online{color:#d4c0be;font-size:12px;white-space:nowrap}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--muted);margin-right:7px}
+.dot.on{background:var(--ok);box-shadow:0 0 6px var(--ok)}
+#authBox{display:flex;align-items:center;gap:10px}
+.uchip{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+
+.btn{border:1px solid #5a2a31;background:#1d0d10;color:var(--text);padding:9px 15px;border-radius:6px;font-weight:600;font-size:13px}
+.btn:hover{filter:brightness(1.2)}
+.btn.primary{border-color:#ff5a63;background:linear-gradient(#e02633,#a8131d);color:#fff}
+.btn.gold{border-color:var(--gold-hi);background:linear-gradient(#f4b445,#cf8a1d);color:#2a1700}
+.btn.sm{padding:6px 11px;font-size:12px}
+a.btn{display:inline-block;text-align:center}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:default;filter:none}
+
+main{max-width:1240px;margin:0 auto;padding-block:20px 8px;display:flex;flex-direction:column;gap:16px}
+.view{display:flex;flex-direction:column;gap:16px;min-width:0}
+.bar{background:#2b1b08;border:1px solid #7a5113;color:var(--gold-hi);padding:11px 14px;border-radius:8px;font-size:13px;line-height:1.5}
+.hero{position:relative;overflow:hidden;border:1px solid #5a1a20;border-radius:10px;background:linear-gradient(100deg,#400a11,#1a0709 62%,#2b0b0f);padding:22px 26px}
+.hero .deco{position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:55%;pointer-events:none;opacity:.5}
+.hero>div{position:relative}
+.hero h1{font:700 clamp(24px,4.4vw,34px)/1.1 var(--display);letter-spacing:-.8px;margin:0 0 6px;text-wrap:balance}
+.hero h1 span{color:var(--red-hi)}
+.hero p{margin:0;color:#e2cfcd;max-width:44ch}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:linear-gradient(180deg,#1b0b0e,#120809);border:1px solid var(--line);border-radius:8px;padding:16px 18px;min-width:0}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ph h2{margin:0;font:700 17px/1.2 var(--display)}
+.ph a{color:var(--red-hi);font-weight:600;font-size:12px}
+.tag{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted)}
+.empty{padding:22px 8px;text-align:center;color:var(--muted);line-height:1.7}
+.empty .btn{margin-top:10px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th{font-size:11px;font-weight:600;color:#cdb7b5;text-align:left;padding:8px;background:#1d0d10;white-space:nowrap}
+td{padding:9px 8px;border-top:1px solid #2c1115;vertical-align:middle;font-size:13px}
+th:first-child{border-radius:6px 0 0 6px}th:last-child{border-radius:0 6px 6px 0}
+.ctr{text-align:center}.rt{text-align:right}
+.val{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.val::before{content:"◆ ";color:var(--red-hi);font-size:11px}
+.cell{display:flex;align-items:center;gap:10px;min-width:0}
+.cell b{font-weight:600}
+
+.pimg,.uav{position:relative;overflow:hidden;display:inline-grid;place-items:center;flex:none;background:radial-gradient(circle at 50% 40%,#4a1a20,#190b0e 70%)}
+.pimg{width:44px;height:44px;border-radius:8px}
+.pimg.sm{width:32px;height:32px;border-radius:6px}
+.pimg.lg{width:84px;height:84px;border-radius:10px}
+.uav{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#7a1620}
+.uav.house{background:linear-gradient(#f4b445,#cf8a1d);color:#2a1700}
+.uchip .uav{width:30px;height:30px}
+.ini{font:700 12px var(--display);color:#ffffffa0;letter-spacing:.5px}
+.pimg.lg .ini{font-size:22px}
+.fb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px}
+.uav .fb{padding:0;object-fit:cover}
+.ok .ini{display:none}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{padding:9px 6px;border-radius:6px;border:1px solid #4a2228;background:#1a0b0e;font-size:12px;font-weight:600;color:#d9c6c4}
+.seg.four{grid-template-columns:repeat(4,1fr)}
+.seg button.on{border-color:var(--red-hi);background:linear-gradient(#5a0f17,#38090f);color:#fff}
+.lab{font-size:12px;font-weight:700;margin:14px 0 7px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;max-height:236px;overflow-y:auto;padding:2px}
+.pk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 6px;border-radius:8px;border:1px solid #4a2228;background:#14090b;text-align:center;min-width:0}
+.pk b{font-size:12px;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk span.v{font-size:11px;color:var(--gold-hi);font-weight:700}
+.pk.on{border-color:var(--gold-hi);background:#2a1a0a}
+.pk:hover{border-color:var(--red-hi)}
+.pk{position:relative}
+.pk .cnt{position:absolute;top:4px;right:5px;background:var(--gold-hi);color:#2a1700;font-size:11px;font-weight:800;border-radius:10px;padding:1px 6px}
+.sel{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sr{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #4a2228;border-radius:8px;background:#14090b}
+.sr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.sr .v{font-size:11px;color:var(--gold-hi);font-weight:700}
+.sr .qty{display:flex;align-items:center;gap:6px}
+.sr .qty i{font-style:normal;min-width:18px;text-align:center;font-weight:700}
+.tot{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.stack{display:inline-flex}
+.stack .pimg+.pimg{margin-left:-10px}
+.more{font-size:11px;font-weight:700;color:var(--gold-hi)}
+.badv{color:#ff7b7b}
+.okv{color:#7bdc8f}
+.clist{height:min(58vh,520px);overflow-y:auto;padding:6px 2px;display:flex;flex-direction:column;gap:10px}
+.cm{display:flex;gap:9px;align-items:flex-start}
+.cm .bd{min-width:0;flex:1}
+.cm .nm{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cm .tm{font-weight:400;font-size:11px;color:var(--muted)}
+.cm .tx{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.cm .mod{margin-left:auto;display:flex;gap:6px}
+.cm .mod button{background:none;border:1px solid #4a2228;color:var(--muted);border-radius:6px;font-size:11px;padding:2px 7px;cursor:pointer}
+.cin{display:flex;gap:8px;margin-top:10px}
+.cin .inp{flex:1}
+.odds{font-size:13px}
+.nav .dot{display:inline-block;min-width:16px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:16px;text-align:center}
+.colors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.col{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:7px;border:2px solid #4a2228;background:#14090b;font-weight:700}
+.col i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.col.red i{background:var(--red)}.col.gold i{background:var(--gold)}
+.col.on.red{border-color:var(--red-hi);background:#3a0d12}
+.col.on.gold{border-color:var(--gold-hi);background:#3a2608}
+.match{margin-top:14px;padding:10px 12px;border:1px dashed #5a2a31;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.warn{color:var(--gold-hi)}
+.cta{width:100%;margin-top:14px;border:1px solid #ff5a63;border-radius:6px;padding:12px;font-weight:700;color:#fff;background:linear-gradient(#e02633,#a8131d)}
+.cta.h{border-color:var(--gold-hi);background:linear-gradient(#f4b445,#cf8a1d);color:#2a1700}
+.cta:disabled{opacity:.5;cursor:default}
+
+.wheelwrap{position:relative;width:min(100%,290px);aspect-ratio:1;margin:12px auto 6px}
+.wheel{position:absolute;inset:0;border-radius:50%;border:6px solid var(--gold);box-shadow:0 0 30px #f0a63a33,inset 0 0 30px #0008;background:conic-gradient(var(--red) 0 45deg,var(--gold) 45deg 90deg,var(--red) 90deg 135deg,var(--gold) 135deg 180deg,var(--red) 180deg 225deg,var(--gold) 225deg 270deg,var(--red) 270deg 315deg,var(--gold) 315deg 360deg)}
+.hub{position:absolute;inset:36%;border-radius:50%;background:#12070a;border:4px solid var(--gold-hi);display:grid;place-items:center;z-index:1}
+.hub svg{width:46%;fill:var(--red-hi)}
+.ptr{position:absolute;top:-10px;left:50%;margin-left:-12px;border:12px solid transparent;border-top:22px solid #fff;border-bottom:0;z-index:2;filter:drop-shadow(0 2px 3px #000a)}
+.wres{min-height:96px;text-align:center;font-size:13px;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.wres .big{font:700 20px var(--display)}
+.wres .big.red{color:var(--red-hi)}.wres .big.gold{color:var(--gold-hi)}
+.wres .row{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;color:var(--text)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:5px;border:1px solid}
+.badge.red{color:var(--red-hi);background:#3a0d12;border-color:#7d1d26}
+.badge.gold{color:var(--gold-hi);background:#3a2608;border-color:#7a5113}
+.badge.pvp{color:#ffb3b8;background:#3a0d12;border-color:#7d1d26}
+.badge.house{color:var(--gold-hi);background:#3a2608;border-color:#7a5113}
+.badge.ok{color:var(--ok);background:#0f2a1c;border-color:#1d5a3a}
+.badge.off{color:var(--muted);background:#1d1214;border-color:#3b2a2d}
+.badge.wait{color:var(--gold-hi);background:#3a2608;border-color:#7a5113}
+
+.res{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #2c1115;font-size:12px;flex-wrap:wrap}
+.res:first-child{border-top:0}
+.res .vs{color:var(--muted)}
+.res .won{margin-left:auto;font-weight:600;white-space:nowrap}
+.res .won.red{color:var(--red-hi)}.res .won.gold{color:var(--gold-hi)}
+.res .t{color:var(--muted);font-size:11px;white-space:nowrap}
+.who{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:12px;min-width:0}
+
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 12px;border-radius:9px;border:1px solid #4a2228;background:linear-gradient(180deg,#1f0e11,#140a0c);text-align:center;min-width:0}
+.pcard b{font-size:13px;max-width:100%}
+.pcard .q{font-size:12px;color:var(--muted)}
+.rq{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #2c1115;flex-wrap:wrap}
+.rq:first-child{border-top:0}
+.rq .grow{flex:1;min-width:140px}
+
+.filters{display:grid;grid-template-columns:1fr 190px;gap:10px;margin-bottom:14px}
+.inp{width:100%;padding:10px 12px;border-radius:6px;border:1px solid #5a2a31;background:#100709;color:var(--text);font-size:14px}
+select.inp{appearance:auto}
+.inp:focus{outline:2px solid var(--gold-hi);border-color:transparent}
+.more{width:100%;margin-top:14px}
+.dem{display:inline-flex;gap:2px;vertical-align:middle}
+.dem i{width:7px;height:12px;border-radius:2px;background:#3a2226;display:inline-block}
+.dem i.f{background:var(--gold)}
+
+.sidebox{padding:12px 14px;background:#12070a;border:1px solid #3b161b;border-radius:8px}
+.botrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.botrow b{font-size:15px}
+.frm{display:grid;gap:8px}
+.frm .r2{display:grid;grid-template-columns:1fr 90px;gap:8px}
+.stk{width:90px;text-align:right}
+.total{margin-top:12px;font-weight:600;font-size:13px}
+
+footer{max-width:1240px;margin:0 auto;text-align:center;color:var(--muted);font-size:11px;letter-spacing:.3px;padding-block:18px 30px}
+footer a{color:var(--red-hi)}
+
+.overlay{position:fixed;inset:0;background:#050203d9;z-index:20;display:grid;place-items:center;padding:16px}
+.mcard{width:100%;max-width:460px;max-height:90vh;overflow:auto;background:#170a0d;border:1px solid #5a1a20;border-radius:12px;padding:22px;box-shadow:0 24px 80px #000}
+.mcard h2{margin:0 0 8px;font:700 20px var(--display)}
+.mcard p{margin:0 0 6px;color:var(--muted);line-height:1.55}
+.mact{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.fl{display:block;font-size:12px;font-weight:600;margin:14px 0 6px;color:#d9c6c4}
+.err{min-height:20px;margin-top:10px;color:var(--red-hi);font-size:13px;font-weight:500}
+.found{display:flex;align-items:center;gap:12px;margin:12px 0}
+.found .uav{width:40px;height:40px}
+.found b{display:block}
+.found .lnk{margin-left:auto;background:none;border:0;color:var(--red-hi);font-weight:600;font-size:12px}
+.steps{margin:0 0 14px;padding-left:20px;color:var(--muted);line-height:1.65}
+.steps b{color:var(--text)}
+.phrase{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#100709;border:1px dashed #7d1d26;border-radius:8px}
+.phrase span{padding:6px 10px;background:#2a1014;border:1px solid #4a2228;border-radius:6px;font:600 14px var(--display)}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.timer{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dlist{max-height:220px;overflow-y:auto;display:grid;gap:6px;margin:10px 0}
+.dlist button{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;border:1px solid #4a2228;background:#14090b;text-align:left}
+.dlist button.on{border-color:var(--gold-hi);background:#2a1a0a}
+.dlist .val{margin-left:auto}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#26100f;border:1px solid #7d1d26;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:calc(100vw - 32px)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:900px){
+ .two{grid-template-columns:minmax(0,1fr)}
+ nav{order:3;width:100%;overflow-x:auto;padding-bottom:6px}
+ .nav.on::after{bottom:-3px}
+}
+@media(max-width:560px){.filters{grid-template-columns:1fr}.hero{padding:18px}.logo-t small{display:none}.online{display:none}.unm{display:none}.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in gut">
+ <a class="logo" href="#play" aria-label="LuckySpin.gg home">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C8.5 6.5 3 9 3 14a4.2 4.2 0 0 0 7.2 3c-.1 2-.7 3.6-1.9 5h7.4c-1.2-1.4-1.8-3-1.9-5A4.2 4.2 0 0 0 21 14c0-5-5.5-7.5-9-12.5z"/></svg>
+  <span class="logo-t">Lucky<b>Spin</b>.gg<small>Tap Simulator Reborn</small></span>
+ </a>
+ <nav aria-label="Main" id="nav"></nav>
+ <div class="right">
+  <span class="online" id="botTop"></span>
+  <span id="authBox"></span>
+ </div>
+</div></header>
+
+<main class="gut">
+ <div class="bar" id="offline" hidden>Can't reach the LuckySpin server. This page only works when it is opened from the server (run <b>node server.js</b> and open the address it prints, not a preview or a saved file). Retrying…</div>
+
+ <section class="view" id="v-play">
+  <div class="hero">
+   <svg class="deco" viewBox="0 0 300 130" aria-hidden="true">
+    <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4650"/><stop offset="1" stop-color="#7d0e17"/></linearGradient><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27d"/><stop offset="1" stop-color="#c9801a"/></linearGradient></defs>
+    <g transform="translate(150 -2) rotate(14 60 70) scale(5)"><path d="M12 1.5C8.5 6.5 3 9 3 14a4.2 4.2 0 0 0 7.2 3c-.1 2-.7 3.6-1.9 5h7.4c-1.2-1.4-1.8-3-1.9-5A4.2 4.2 0 0 0 21 14c0-5-5.5-7.5-9-12.5z" fill="url(#sg)"/></g>
+    <g fill="url(#cg)" stroke="#8a560f" stroke-width="1.5"><ellipse cx="190" cy="118" rx="34" ry="8"/><ellipse cx="190" cy="112" rx="34" ry="8"/><ellipse cx="190" cy="106" rx="34" ry="8"/><ellipse cx="250" cy="120" rx="30" ry="7"/><ellipse cx="250" cy="114" rx="30" ry="7"/><ellipse cx="250" cy="108" rx="30" ry="7"/></g>
+   </svg>
+   <div><h1>Welcome to <span>LuckySpin.gg</span></h1><p>Bet one pet or many on Red or Gold. Play the House instantly or post a bet and wait for a player to join.</p></div>
+  </div>
+  <div class="two">
+   <section class="panel"><div class="ph"><h2>Place a bet</h2><span class="tag" id="houseTag"></span></div><div id="betBox"></div></section>
+   <section class="panel"><div class="ph"><h2>Lucky Wheel</h2></div>
+    <div class="wheelwrap"><div class="ptr"></div><div class="wheel" id="wheel"></div><div class="hub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C8.5 6.5 3 9 3 14a4.2 4.2 0 0 0 7.2 3c-.1 2-.7 3.6-1.9 5h7.4c-1.2-1.4-1.8-3-1.9-5A4.2 4.2 0 0 0 21 14c0-5-5.5-7.5-9-12.5z"/></svg></div></div>
+    <div class="wres" id="wres" aria-live="polite">Pick a pet and a color, then spin.</div>
+   </section>
+  </div>
+  <section class="panel"><div class="ph"><h2>Open bets</h2><span class="tag" id="betCount"></span></div><div class="tw" id="betsTbl"></div></section>
+  <section class="panel"><div class="ph"><h2>Recent results</h2><a href="#activity">View all →</a></div><div id="resList"></div></section>
+ </section>
+
+ <section class="view" id="v-vault" hidden>
+  <section class="panel"><div class="ph"><div><h2>My Vault</h2><div class="sub" id="vsum"></div></div><button class="btn primary" data-act="deposit">Deposit</button></div><div id="vaultGrid"></div></section>
+  <section class="panel"><div class="ph"><h2>Deposits &amp; withdrawals</h2></div><div id="reqList"></div></section>
+ </section>
+
+ <section class="view" id="v-values" hidden>
+  <section class="panel">
+   <div class="ph"><div><h2>Value list</h2><div class="sub" id="vsrc"></div></div><span class="tag" id="vcount"></span></div>
+   <div class="seg four" id="vtier" style="margin:0 0 10px"></div>
+   <div class="filters"><input class="inp" id="vq" type="search" placeholder="Search pets" aria-label="Search pets" autocomplete="off">
+    <select class="inp" id="vsort" aria-label="Sort pets"><option value="value">Highest value</option><option value="low">Lowest value</option><option value="demand">Highest demand</option><option value="name">Name A to Z</option></select></div>
+   <div class="tw" id="vtbl"></div><button class="btn more" id="vmore" data-act="vmore" hidden>Show more</button>
+  </section>
+ </section>
+
+ <section class="view" id="v-activity" hidden>
+  <section class="panel"><div class="ph"><h2>Activity</h2><span class="tag">LATEST RESULTS</span></div><div id="actList"></div></section>
+ </section>
+
+ <section class="view" id="v-chat" hidden>
+  <section class="panel"><div class="ph"><h2>Chat</h2><span class="tag" id="chatOn"></span></div>
+   <div class="clist" id="chatList"></div>
+   <div class="cin" id="chatForm" hidden><input class="inp" id="chatIn" maxlength="200" placeholder="Say something nice…" autocomplete="off"><button class="btn primary" data-act="chatsend">Send</button></div>
+   <div class="empty" id="chatSign" hidden>Sign in with Roblox to chat.<br><button class="btn primary" data-act="signin">Sign in with Roblox</button></div>
+   <div class="sub" style="margin-top:8px">Be kind. No links or bad words. Messages disappear when the server restarts.</div>
+  </section>
+ </section>
+
+ <section class="view" id="v-owner" hidden>
+  <section class="panel"><div class="ph"><h2>Online now</h2><span class="tag" id="onTag"></span></div><div id="onBox"></div></section>
+  <div class="two">
+   <section class="panel"><div class="ph"><h2>Bot</h2></div><div id="botBox"></div></section>
+   <section class="panel"><div class="ph"><h2>Give pets to a player</h2></div>
+    <div class="frm"><input class="inp" id="gu" placeholder="Roblox username (they must have signed in once)" autocomplete="off" autocapitalize="off" spellcheck="false">
+     <div class="r2"><input class="inp" id="gp" list="petlist" placeholder="Pet name" autocomplete="off"><input class="inp" id="gq" type="number" min="1" max="1000" value="1" aria-label="Amount"></div>
+     <button class="btn primary" data-act="give">Give pets</button></div>
+   </section>
+  </div>
+  <section class="panel"><div class="ph"><h2>Requests to confirm</h2><span class="tag" id="qCount"></span></div><div id="qBox"></div></section>
+  <section class="panel">
+   <div class="ph"><div><h2>House stock</h2><div class="sub">The pets the House bets with. Keep this the same as the pets on the bot.</div></div><button class="btn primary" id="stockSave" data-act="stocksave" disabled>Save changes</button></div>
+   <div class="tw" id="stockBox"></div>
+   <div class="total" id="stockTot"></div>
+   <div class="frm" style="margin-top:14px"><div class="r2" style="grid-template-columns:1fr 90px auto"><input class="inp" id="sa" list="petlist" placeholder="Add a pet by name" autocomplete="off"><input class="inp" id="sn" type="number" min="1" max="100000" value="1" aria-label="Amount to add"><button class="btn" data-act="stockadd">Add</button></div></div>
+  </section>
+  <section class="panel"><div class="ph"><h2>Recent owner actions</h2></div><div id="logBox"></div></section>
+  <datalist id="petlist"></datalist>
+ </section>
+</main>
+<footer class="gut">Pet values from <a href="https://www.demand.gg/tapsim-reborn/values/all" target="_blank" rel="noopener">Demand.gg</a> and <a href="https://www.game.guide/tap-simulator-reborn-value-list" target="_blank" rel="noopener">Game.Guide</a>. Both sides of a bet match within 10% in total value. The odds for playing the House are shown on the bet screen before you play.</footer>
+
+<div id="modal" class="overlay" hidden role="dialog" aria-modal="true" aria-label="Dialog"><div class="mcard" id="mbody"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(n){return Number(n).toLocaleString('en-US')}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function ago(t){var s=Math.max(0,Math.round((Date.now()-t)/1000));if(s<45)return 'just now';var m=Math.round(s/60);if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<24)return h+'h ago';return Math.round(h/24)+'d ago'}
+var ERR={signed_out:'Sign in first.',bad_color:'Pick Red or Gold.',bad_pet:'That pet can’t be used.',not_in_vault:'That pet isn’t in your vault.',no_house_match:'The House cannot match that total right now.',not_matching:'Your total value is too far from the bet.',own_bet:'You can’t join your own bet.',gone:'That is no longer available.',too_many_bets:'You can have up to 5 open bets.',too_many_requests:'You have 10 pending requests. Wait for the owner to confirm some.',bad_qty:'Enter an amount from 1 up.',forbidden:'Only the owner can do that.',no_such_player:'No player with that name has signed in yet.',network:'Can’t reach the server. Try again.',server_error:'Something went wrong on the server. Try again.'};
+ERR.muted='You are muted in chat for now.';ERR.slow_down='Slow down a little.';ERR.duplicate='You already said that.';ERR.empty='Type a message first.';ERR.too_long='Keep it under 200 characters.';
+var err=function(c){return ERR[c]||'Something went wrong. Try again.'};
+
+var S={token:null,user:null,botName:'LSpinStorage1',vals:{pets:[],updated:0,source:'saved'},by:{},state:{tol:0.1,bot:{online:false},bets:[],results:[],stock:[],me:null},view:'play',mode:'house',color:'red',pick:null,sel:{},chat:[],chatLast:0,chatInit:false,unseen:0,onl:null,spinning:false,rot:0,vq:'',vtier:'normal',vsort:'value',vshown:40,queue:null,draft:{},sig:'',lastRes:null,join:null,dep:null,loaded:false};
+var VIEWS=['play','vault','values','activity','chat','owner'];
+var LABEL={play:'Play',vault:'My Vault',values:'Values',activity:'Activity',chat:'Chat',owner:'Owner'};
+
+/* ---------- storage ---------- */
+var mem={};
+function lget(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}}
+function lset(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){if(v==null)delete mem[k];else mem[k]=v}}
+S.token=lget('ls_token');
+
+/* ---------- server calls ---------- */
+function api(path,body){
+ var h={};if(S.token)h.Authorization='Bearer '+S.token;
+ var o={method:body?'POST':'GET',headers:h,cache:'no-store'};
+ if(body){h['Content-Type']='application/json';o.body=JSON.stringify(body)}
+ return fetch(path,o).then(function(r){
+  return r.json().then(function(j){return {j:j,json:true}},function(){return {j:{},json:false}}).then(function(x){var j=x.j;if(!r.ok&&!x.json)j={error:'no_server'};
+   if(r.status===401&&S.token&&S.user){S.token=null;lset('ls_token',null);S.user=null;S.state.me=null;renderAll();toast('You were signed out. Sign in again.')}
+   return {ok:r.ok,status:r.status,j:j};
+  });
+ }).catch(function(){return {ok:false,status:0,j:{error:'network'}}});
+}
+function setOffline(v){$('offline').hidden=!v}
+
+/* ---------- pets, pictures ---------- */
+function P(slug){return S.by[slug]||{slug:slug,name:slug,value:0,demand:0,listed:false}}
+function ini(n){var w=String(n).replace(/[^A-Za-z0-9 ]/g,'').split(' ').filter(Boolean);return (w.length>1?w[0].charAt(0)+w[1].charAt(0):String(n).slice(0,2)).toUpperCase()}
+function pimg(slug,cls){return '<span class="pimg '+(cls||'')+'"><span class="ini">'+esc(ini(P(slug).name))+'</span><img class="fb" src="/img/pets/'+encodeURIComponent(slug)+'" alt="" loading="lazy" decoding="async"></span>'}
+function uav(u){if(!u||u.id==null)return '<span class="uav house"><span class="ini" style="color:#2a1700">H</span></span>';return '<span class="uav"><span class="ini">'+esc(String(u.name).charAt(0).toUpperCase())+'</span><img class="fb" src="/img/avatar/'+esc(u.id)+'" alt=""></span>'}
+document.addEventListener('load',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('fb')&&t.parentNode)t.parentNode.classList.add('ok')},true);
+document.addEventListener('error',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('fb'))t.remove()},true);
+function dem(n){var h='<span class="dem" title="Demand '+n+' of 5">';for(var i=1;i<=5;i++)h+='<i'+(i<=n?' class="f"':'')+'></i>';return h+'</span>'}
+function within(a,b){return Math.abs(a-b)<=S.state.tol*Math.max(a,b)}
+function myVault(){var m=S.state.me;if(!m)return [];return m.vault.map(function(v){return {slug:v.slug,qty:v.qty,p:P(v.slug)}}).sort(function(a,b){return b.p.value-a.p.value})}
+var MAX_PETS=30;
+/* Same search as the server: the House answers with its own pets whose total is within the tolerance (fewest pets, then closest). */
+function findCombo(T,stockItems,tol){
+ var items=stockItems.filter(function(x){return x.value>0&&x.qty>0}).sort(function(a,b){return b.value-a.value});
+ var lo=T*(1-tol),hi=T/(1-tol),n=items.length,suf=[],i;
+ for(i=0;i<=n;i++)suf.push(0);
+ for(i=n-1;i>=0;i--)suf[i]=suf[i+1]+items[i].value*items[i].qty;
+ var best=null,nodes=0,cur=[];
+ function dfs(i,sum,count){
+  nodes++;
+  if(sum>=lo&&sum<=hi){var d=Math.abs(sum-T);if(!best||count<best.count||(count===best.count&&d<best.d))best={d:d,count:count,pick:cur.slice()}}
+  if(i>=n||sum>hi||sum+suf[i]<lo||count>=MAX_PETS)return;
+  if(best&&count>=best.count)return;
+  if(nodes>300000)return;
+  var it=items[i],max=Math.min(it.qty,Math.floor((hi-sum)/it.value),MAX_PETS-count);
+  for(var c=max;c>=0;c--){
+   if(c>0)cur.push({slug:it.slug,qty:c});
+   dfs(i+1,sum+c*it.value,count+c);
+   if(c>0)cur.pop();
+   if(nodes>300000)return;
+  }
+ }
+ dfs(0,0,0);
+ return best?best.pick:null;
+}
+function houseCombo(total){
+ var list=S.state.stock.filter(function(s){return s.qty>0&&P(s.slug).value>0}).map(function(s){return {slug:s.slug,value:P(s.slug).value,qty:s.qty}});
+ return findCombo(total,list,S.state.tol);
+}
+function byVal(items){return items.slice().sort(function(a,b){return P(b.slug).value-P(a.slug).value})}
+function itemsTotal(items){return items.reduce(function(a,x){return a+P(x.slug).value*x.qty},0)}
+function itemsCount(items){return items.reduce(function(a,x){return a+x.qty},0)}
+function itemsLabel(items){var s=byVal(items);return s.slice(0,2).map(function(x){return (x.qty>1?x.qty+'× ':'')+P(x.slug).name}).join(', ')+(s.length>2?' +'+(s.length-2)+' more':'')}
+function itemsCell(items){var s=byVal(items);return '<span class="stack">'+s.slice(0,3).map(function(x){return pimg(x.slug,'sm')}).join('')+'</span><b>'+esc(itemsLabel(items))+'</b>'}
+function sideItems(sd){return sd.items&&sd.items.length?sd.items:[{slug:sd.slug,qty:1}]}
+function resPets(sd){var it=sideItems(sd),c=itemsCount(it);return pimg(byVal(it)[0].slug,'sm')+(c>1?'<span class="more">×'+c+'</span>':'')}
+function selItems(m){return Object.keys(m).filter(function(k){return m[k]>0}).map(function(k){return {slug:k,qty:m[k]}})}
+function selOf(ctx){return ctx==='j'?S.join.sel:S.sel}
+function cleanSel(m,v){Object.keys(m).forEach(function(k){var q=0;v.forEach(function(x){if(x.slug===k)q=x.qty});if(q<=0)delete m[k];else if(m[k]>q)m[k]=q})}
+function adjust(ctx,slug,d){
+ var m=selOf(ctx),have=0;
+ myVault().forEach(function(v){if(v.slug===slug)have=v.qty});
+ var n=Math.max(0,Math.min(have,(m[slug]||0)+d)),tot=itemsCount(selItems(m))-(m[slug]||0)+n;
+ if(tot>MAX_PETS){toast('You can bet up to '+MAX_PETS+' pets at once.');return}
+ if(n)m[slug]=n;else delete m[slug];
+ if(ctx==='j')$('mbody').innerHTML=joinView();else renderBuilder();
+}
+function petCards(ctx,m,v){
+ return '<div class="pick">'+v.map(function(x){var n=m[x.slug]||0;return '<button class="pk'+(n?' on':'')+'" data-act="pick" data-ctx="'+ctx+'" data-slug="'+esc(x.slug)+'">'+(n?'<span class="cnt">×'+n+'</span>':'')+pimg(x.slug)+'<b>'+esc(x.p.name)+'</b><span class="v">◆ '+num(x.p.value)+(x.qty>1?' · have '+x.qty:'')+'</span></button>'}).join('')+'</div>';
+}
+function selRows(ctx,m){
+ var items=selItems(m);
+ if(!items.length)return '<div class="match">Tap pets to add them. Tap the same pet again to add more of it.</div>';
+ return '<div class="sel">'+byVal(items).map(function(x){return '<div class="sr">'+pimg(x.slug,'sm')+'<b>'+esc(P(x.slug).name)+'</b><span class="v">◆ '+num(P(x.slug).value)+'</span><span class="qty"><button class="btn sm" data-act="selminus" data-ctx="'+ctx+'" data-slug="'+esc(x.slug)+'">−</button><i>'+x.qty+'</i><button class="btn sm" data-act="selplus" data-ctx="'+ctx+'" data-slug="'+esc(x.slug)+'">+</button></span></div>'}).join('')+'</div>';
+}
+
+/* ---------- toast & modal ---------- */
+var tt;function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},3200)}
+function openModal(html){$('mbody').innerHTML=html;$('modal').hidden=false;var f=$('mbody').querySelector('input,button');if(f)f.focus()}
+function closeModal(){$('modal').hidden=true;$('mbody').innerHTML='';auth.open=false;S.join=null;S.dep=null;stopTimer()}
+
+/* ---------- routing & shell ---------- */
+function curView(){var h=location.hash.slice(1);if(VIEWS.indexOf(h)<0)h='play';if(h==='owner'&&!(S.user&&S.user.admin))h=S.loaded&&!S.user?'play':'play';return h}
+function route(){
+ S.view=curView();
+ VIEWS.forEach(function(v){$('v-'+v).hidden=v!==S.view});
+ renderNav();
+ if(S.view==='owner'){loadQueue();renderOwnerAll()}
+if(S.view==='values')renderValues();
+ if(S.view==='chat'){S.unseen=0;renderNav();renderChat(true)}
+}
+function renderNav(){
+ var v=VIEWS.filter(function(x){return x!=='owner'||(S.user&&S.user.admin)});
+ $('nav').innerHTML=v.map(function(x){return '<a class="nav'+(x===S.view?' on':'')+'" href="#'+x+'">'+LABEL[x]+(x==='chat'&&S.unseen>0&&S.view!=='chat'?'<span class="dot">'+(S.unseen>9?'9+':S.unseen)+'</span>':'')+'</a>'}).join('');
+}
+function renderAuth(){
+ var u=S.user;
+ $('authBox').innerHTML=u?'<span class="uchip">'+uav(u)+'<span class="unm">'+esc(u.displayName||u.name)+'</span></span><button class="btn sm" data-act="signout">Sign out</button>':'<button class="btn primary" data-act="signin">Sign in with Roblox</button>';
+}
+function renderBotTop(){var b=S.state.bot&&S.state.bot.online;$('botTop').innerHTML='<i class="dot'+(b?' on':'')+'"></i>'+esc(S.botName)+' '+(b?'online':'offline')}
+function renderAll(){renderAuth();renderNav();renderBotTop();renderLive();renderValues();if(S.view==='owner')renderOwnerAll();
+ if(S.view==='owner'&&!(S.user&&S.user.admin)){location.hash='#play'}}
+function renderLive(){
+ renderBotTop();
+ if(!S.spinning)renderBuilder();
+ renderBets();renderResults();renderVault();
+ if(S.dep&&S.dep.bot&&!$('modal').hidden)$('mbody').innerHTML=depositView();
+ if(S.view==='owner'&&S.user&&S.user.admin){renderBot();if(!Object.keys(S.draft).length)renderStock()}
+}
+
+/* ---------- play ---------- */
+function renderBuilder(){
+ var el=$('betBox'),hasStock=S.state.stock.some(function(s){return s.qty>0});
+ $('houseTag').textContent=hasStock?'HOUSE HAS '+S.state.stock.reduce(function(a,s){return a+s.qty},0)+' PETS':'HOUSE STOCK EMPTY';
+ if(!S.user){el.innerHTML='<div class="empty">Sign in with your Roblox account to place bets.<br><button class="btn primary" data-act="signin">Sign in with Roblox</button></div>';return}
+ var v=myVault().filter(function(x){return x.p.value>0});
+ if(!v.length){el.innerHTML='<div class="empty">You have no pets in your vault to bet.<br>Press Deposit, join the bot and trade it your pets to start playing.<br><a class="btn primary" href="#vault">Open vault</a></div>';return}
+ cleanSel(S.sel,v);
+ var items=selItems(S.sel),total=itemsTotal(items);
+ var h='<div class="seg"><button class="'+(S.mode==='house'?'on':'')+'" data-act="mode" data-mode="house">Play the House</button><button class="'+(S.mode==='pvp'?'on':'')+'" data-act="mode" data-mode="pvp">Player vs Player</button></div>';
+ h+='<div class="lab">Your pets</div>'+petCards('b',S.sel,v);
+ h+='<div class="lab">Selected</div>'+selRows('b',S.sel);
+ if(items.length)h+='<div class="tot">Your total <span class="val">'+num(total)+'</span> · '+itemsCount(items)+' pet'+(itemsCount(items)>1?'s':'')+' <button class="btn sm" data-act="selclear" data-ctx="b">Clear</button></div>';
+ var hc=S.mode==='house'&&items.length?houseCombo(total):null;
+ if(S.mode==='house')h+='<div class="match">'+(!items.length?'Pick pets to see what the House puts in.':hc?'The House will put in: '+itemsCell(hc)+'<span class="val">'+num(itemsTotal(hc))+'</span>':'<span class="warn">The House cannot match that total right now.</span>')+'</div><div class="match odds">Odds: you win <b>'+((S.state.odds&&S.state.odds.player)||47)+'%</b> · the House wins <b>'+((S.state.odds&&S.state.odds.house)||53)+'%</b>. Player vs Player is 50/50.</div>';
+ else h+='<div class="match">Your pets wait in Open bets until a player joins with pets worth about the same in total. They get the other color. You can cancel any time.</div>';
+ h+='<div class="lab">Your color</div><div class="colors"><button class="col red'+(S.color==='red'?' on':'')+'" data-act="color" data-color="red"><i></i>Red</button><button class="col gold'+(S.color==='gold'?' on':'')+'" data-act="color" data-color="gold"><i></i>Gold</button></div>';
+ var dis=!items.length||(S.mode==='house'&&!hc);
+ h+='<button class="cta'+(S.mode==='house'?' h':'')+'" data-act="'+(S.mode==='house'?'playhouse':'postbet')+'"'+(dis?' disabled':'')+'>'+(S.mode==='house'?'Play the House':'Post bet')+'</button>';
+ el.innerHTML=h;
+}
+function renderBets(){
+ var b=S.state.bets;$('betCount').textContent=b.length+' OPEN';
+ if(!b.length){$('betsTbl').innerHTML='<div class="empty">No open bets. Post one and wait for a player to join.</div>';return}
+ var me=S.user&&S.user.id;
+ $('betsTbl').innerHTML='<table><thead><tr><th>Creator</th><th>Color</th><th>Pet</th><th>Value</th><th class="ctr">Action</th></tr></thead><tbody>'+b.map(function(x){
+  var own=x.creator.id===me;
+  return '<tr><td><span class="who">'+uav(x.creator)+esc(x.creator.displayName||x.creator.name)+'</span></td><td><span class="badge '+x.color+'">'+cap(x.color)+'</span></td><td><span class="cell">'+itemsCell(x.items||[{slug:x.slug,qty:1}])+'</span></td><td><span class="val">'+num(x.value)+'</span></td><td class="ctr">'+(own?'<button class="btn sm" data-act="cancelbet" data-id="'+esc(x.id)+'">Cancel</button>':'<button class="btn sm primary" data-act="join" data-id="'+esc(x.id)+'">Join</button>')+'</td></tr>';
+ }).join('')+'</tbody></table>';
+}
+function resRow(r){
+ return '<div class="res"><span class="badge '+(r.type==='house'?'house':'pvp')+'">'+(r.type==='house'?'HOUSE':'PVP')+'</span><span class="who">'+uav(r.a)+esc(r.a.displayName||r.a.name)+'</span>'+resPets(r.a)+'<span class="vs">vs</span><span class="who">'+uav(r.b)+esc(r.b.displayName||r.b.name)+'</span>'+resPets(r.b)+'<span class="won '+r.winColor+'">'+cap(r.winColor)+' won · '+esc(r[r.winner].displayName||r[r.winner].name)+'</span><span class="t">'+ago(r.t)+'</span></div>';
+}
+function renderResults(){
+ var r=S.state.results,none='<div class="empty">No results yet.</div>';
+ $('resList').innerHTML=r.length?r.slice(0,5).map(resRow).join(''):none;
+ $('actList').innerHTML=r.length?r.map(resRow).join(''):none;
+}
+function playSpin(res,you){
+ S.played=S.played||{};if(S.played[res.id])return;S.played[res.id]=1;
+ S.spinning=true;S.lastRes=res.id;renderBuilder();
+ var wheel=$('wheel'),reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,dur=reduce?400:4200;
+ var idx=(res.winColor==='red'?[0,2,4,6]:[1,3,5,7])[Math.floor(Math.random()*4)];
+ var target=(360-(idx*45+22.5+(Math.random()*20-10))+360)%360;
+ var delta=((target-(S.rot%360))+360)%360+360*5;
+ var from=S.rot;S.rot=S.rot+delta;
+ $('wres').innerHTML='Spinning…';
+ if(wheel.animate)wheel.animate([{transform:'rotate('+from+'deg)'},{transform:'rotate('+S.rot+'deg)'}],{duration:dur,easing:'cubic-bezier(.12,.6,.15,1)',fill:'forwards'});
+ else wheel.style.transform='rotate('+S.rot+'deg)';
+ setTimeout(function(){
+  wheel.style.transform='rotate('+S.rot+'deg)';
+  var mine=res[you],theirs=res[you==='a'?'b':'a'],won=res.winner===you;
+  $('wres').innerHTML='<div class="big '+res.winColor+'">'+cap(res.winColor)+' wins!</div><div class="row">'+resPets(mine)+'<span>vs</span>'+resPets(theirs)+'</div><div>'+(won?'You won <b>'+esc(theirs.petName)+'</b> (◆ '+num(theirs.total||0)+'). All the pets are in your vault.':'You lost <b>'+esc(mine.petName)+'</b> (◆ '+num(mine.total||0)+'). Better luck next spin.')+'</div>';
+  S.spinning=false;poll(true);
+ },dur+150);
+}
+function handleSpin(r){
+ if(!r.ok){toast(err(r.j.error));return}
+ closeModal();
+ if(S.view!=='play')location.hash='#play';
+ playSpin(r.j.result,r.j.you);
+}
+function notifyResults(list){
+ if(!list.length){if(S.lastRes==null)S.lastRes=0;return}
+ if(S.lastRes!=null){
+  var i=S.lastRes===0?list.length:list.findIndex(function(r){return r.id===S.lastRes}),fresh=i<0?[]:list.slice(0,i),me=S.user&&S.user.id,mine=[];
+  fresh.reverse().forEach(function(r){if(me&&(r.a.id===me||r.b.id===me)&&!(S.played&&S.played[r.id]))mine.push(r)});
+  mine.forEach(function(r,k){
+   var you=r.a.id===me?'a':'b',o=you==='a'?'b':'a';
+   if(k===mine.length-1&&!S.spinning){
+    /* someone joined my bet: show me the wheel too */
+    if(!$('modal').hidden)closeModal();
+    if(S.view!=='play')location.hash='#play';
+    playSpin(r,you);
+   }else toast('Your bet vs '+(r[o].displayName||r[o].name)+': '+(r.winner===you?'you won '+r[o].petName:'you lost '+r[you].petName)+'.');
+  });
+ }
+ if(!S.spinning)S.lastRes=list[0].id;
+}
+
+/* ---------- vault ---------- */
+var REQ_LABEL={pending:'Pending',done:'Done',declined:'Declined',cancelled:'Cancelled'},REQ_CLS={pending:'wait',done:'ok',declined:'off',cancelled:'off'};
+function renderVault(){
+ var g=$('vaultGrid'),rl=$('reqList');
+ if(!S.user){g.innerHTML='<div class="empty">Sign in to see your vault.<br><button class="btn primary" data-act="signin">Sign in with Roblox</button></div>';rl.innerHTML='';$('vsum').textContent='';return}
+ var v=myVault(),total=v.reduce(function(a,x){return a+x.p.value*x.qty},0),n=v.reduce(function(a,x){return a+x.qty},0);
+ $('vsum').textContent=n+(n===1?' pet':' pets')+' • total value ◆ '+num(total);
+ g.innerHTML=v.length?'<div class="pgrid">'+v.map(function(x){return '<div class="pcard">'+pimg(x.slug,'lg')+'<b>'+esc(x.p.name)+'</b><span class="val">'+num(x.p.value)+'</span><span class="q">×'+x.qty+'</span><button class="btn sm" data-act="withdraw" data-slug="'+esc(x.slug)+'">Withdraw</button></div>'}).join('')+'</div>':'<div class="empty">Your vault is empty. Press Deposit to join the bot and trade it your pets.</div>';
+ var q=S.state.me?S.state.me.requests:[];
+ rl.innerHTML=q.length?q.map(function(r){return '<div class="rq">'+pimg(r.slug,'sm')+'<div class="grow"><b>'+(r.type==='deposit'?'Deposit':'Withdraw')+' '+r.qty+' × '+esc(P(r.slug).name)+'</b><div class="sub">'+ago(r.created)+'</div></div><span class="badge '+REQ_CLS[r.status]+'">'+REQ_LABEL[r.status]+'</span>'+(r.status==='pending'?'<button class="btn sm" data-act="cancelreq" data-id="'+esc(r.id)+'">Cancel</button>':'')+'</div>'}).join(''):'<div class="empty">No deposits or withdrawals yet.</div>';
+}
+
+/* ---------- values tab ---------- */
+function renderValues(){
+ var v=S.vals,src=$('vsrc');
+ src.innerHTML=v.pets.length?'Values from <a href="https://www.demand.gg/tapsim-reborn/values/all" target="_blank" rel="noopener">Demand.gg</a> and <a href="https://www.game.guide/tap-simulator-reborn-value-list" target="_blank" rel="noopener">Game.Guide</a> • saved list from December 2026':'Loading…';
+ var TIERS=[['normal','Normal'],['golden','Golden'],['diamond','Diamond'],['rainbow','Rainbow']];
+ function tierOf(p){var m=/^(golden|diamond|rainbow)-/.exec(p.slug);return m&&p.slug!=='diamond-piercer'?m[1]:'normal'}
+ var cnt={normal:0,golden:0,diamond:0,rainbow:0};v.pets.forEach(function(p){if(p.listed)cnt[tierOf(p)]++});
+ $('vtier').innerHTML=TIERS.map(function(t){return '<button class="'+(S.vtier===t[0]?'on':'')+'" data-act="vtier" data-tier="'+t[0]+'">'+t[1]+' ('+cnt[t[0]]+')</button>'}).join('');
+ var q=S.vq.trim().toLowerCase(),list=v.pets.filter(function(p){return p.listed&&tierOf(p)===S.vtier&&(!q||p.name.toLowerCase().indexOf(q)>-1)});
+ var by=S.vsort;
+ list.sort(function(a,b){if(by==='name')return a.name.localeCompare(b.name);if(by==='low')return (a.value==null?1e12:a.value)-(b.value==null?1e12:b.value);if(by==='demand')return (b.demand||0)-(a.demand||0)||(b.value||0)-(a.value||0);return (b.value||0)-(a.value||0)});
+ var vis=list.slice(0,S.vshown);
+ $('vtbl').innerHTML=vis.length?'<table><thead><tr><th>Pet</th><th>Demand</th><th class="rt">Value</th></tr></thead><tbody>'+vis.map(function(p){return '<tr><td><span class="cell">'+pimg(p.slug)+'<b>'+esc(p.name)+'</b></span></td><td>'+dem(p.demand||0)+'</td><td class="rt">'+(p.value==null?'<span class="muted">N/A</span>':'<span class="val">'+num(p.value)+'</span>')+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">'+(q?'No pets match that search.':'No '+S.vtier+' values are listed yet.')+'</div>';
+ $('vcount').textContent='SHOWING '+vis.length+' OF '+list.length;
+ $('vmore').hidden=list.length<=S.vshown;$('vmore').textContent='Show more ('+(list.length-S.vshown)+' left)';
+}
+function loadValues(){
+ return api('/api/values').then(function(r){
+  if(!r.ok){if(r.status===0)setOffline(true);return false}
+  S.vals=r.j;S.by={};r.j.pets.forEach(function(p){S.by[p.slug]=p});
+  $('petlist').innerHTML=r.j.pets.filter(function(p){return p.value>0}).map(function(p){return '<option value="'+esc(p.name)+'"></option>'}).join('');
+  renderAll();return true;
+ });
+}
+
+/* ---------- sign-in: username -> 5 words -> paste into Roblox About -> Verify ---------- */
+var NAME_RE=/^[A-Za-z0-9_]{3,20}$/;
+var auth={open:false,step:'name',name:'',found:null,phrase:'',sid:'',exp:0,err:'',busy:''};
+var tick=null;
+function stopTimer(){if(tick){clearInterval(tick);tick=null}}
+function startTimer(){stopTimer();var show=function(){var t=$('timer');if(!t)return;var s=Math.max(0,Math.round((auth.exp-Date.now())/1000));t.textContent=s?'Expires in '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'These words expired. Press New words.'};show();tick=setInterval(show,1000)}
+function signinView(){
+ var e='<div class="err" id="err" role="alert">'+esc(auth.err)+'</div>';
+ if(auth.step==='name')return '<h2>Sign in with Roblox</h2><p>Enter your Roblox username. You will get five words to paste into your profile description to prove the account is yours.</p><label class="fl" for="uname">Roblox username</label><input class="inp" id="uname" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" value="'+esc(auth.name)+'">'+e+'<div class="mact"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="find"'+(auth.busy?' disabled':'')+'>'+(auth.busy?'Looking…':'Find account')+'</button></div>';
+ var f=auth.found;
+ return '<h2>Verify it is you</h2><div class="found">'+uav(f)+'<span><b>'+esc(f.displayName||f.name)+'</b><span class="muted">@'+esc(f.name)+'</span></span><button class="lnk" data-act="back">Not you?</button></div><ol class="steps"><li>Copy the five words below.</li><li>On Roblox, open your profile, paste them into the <b>About</b> description and save.</li><li>Come back and press <b>Verify</b>.</li></ol><div class="phrase" id="phrase">'+auth.phrase.split(' ').map(function(w){return '<span>'+esc(w)+'</span>'}).join('')+'</div><div class="prow"><button class="btn sm" data-act="copy">Copy words</button><span class="timer" id="timer"></span></div>'+e+'<div class="mact"><button class="btn" data-act="newwords">New words</button><button class="btn primary" data-act="verify"'+(auth.busy?' disabled':'')+'>'+(auth.busy==='verify'?'Checking…':'Verify')+'</button></div>';
+}
+function paint(){if(!auth.open)return;$('mbody').innerHTML=signinView();if(auth.step==='verify')startTimer();else stopTimer();var f=$('mbody').querySelector('input');if(f){f.focus();f.setSelectionRange(f.value.length,f.value.length)}}
+function openSignin(){auth.open=true;auth.step='name';auth.err='';auth.busy='';$('modal').hidden=false;paint()}
+function startErr(c){return c==='no_server'?'This page is not connected to the LuckySpin server. Open it from the address that node server.js prints, not from a preview.':c==='not_found'?'We could not find a Roblox account with that username.':c==='rate_limited'?'Too many tries. Wait a few minutes and try again.':c==='bad_username'?'Usernames are 3 to 20 letters, numbers or underscores.':c==='network'?err('network'):'Roblox did not answer. Try again in a moment.'}
+function find(){var n=auth.name.trim();if(!NAME_RE.test(n)){auth.err='Usernames are 3 to 20 letters, numbers or underscores.';paint();return}start(n)}
+function start(n){
+ auth.busy='find';auth.err='';paint();
+ api('/api/verify/start',{username:n}).then(function(r){
+  auth.busy='';
+  if(!r.ok){auth.err=startErr(r.j.error);auth.step='name';paint();return}
+  auth.name=n;auth.found=r.j.user;auth.sid=r.j.sid;auth.phrase=r.j.phrase;auth.exp=Date.now()+r.j.expiresIn*1000;auth.step='verify';paint();
+ });
+}
+function verify(){
+ if(Date.now()>auth.exp){auth.err='These words expired. Press New words.';paint();return}
+ auth.busy='verify';auth.err='';paint();
+ api('/api/verify/check',{sid:auth.sid}).then(function(r){
+  auth.busy='';
+  if(r.ok){
+   S.token=r.j.token;lset('ls_token',S.token);S.user=r.j.user;closeModal();
+   toast('Signed in as '+(S.user.displayName||S.user.name)+'.');
+   renderAuth();renderNav();poll(true).then(function(){renderAll()});return;
+  }
+  var c=r.j.error;
+  auth.err=c==='expired'?'These words expired. Press New words.':c==='too_many'?'Too many checks for these words. Press New words.':c==='mismatch'?'We could not find those words in @'+auth.found.name+'’s description yet. Make sure you saved it on Roblox, then press Verify again.':c==='network'?err('network'):'Roblox did not answer. Try again in a moment.';
+  paint();
+ });
+}
+function signOut(){S.token=null;lset('ls_token',null);S.user=null;S.state.me=null;S.draft={};renderAll();if(S.view==='owner')location.hash='#play';toast('Signed out.')}
+function copyWords(){
+ var fb=function(){var p=$('phrase');if(p){var r=document.createRange();r.selectNodeContents(p);var s=getSelection();s.removeAllRanges();s.addRange(r)}toast('Select and copy the words above.')};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(auth.phrase).then(function(){toast('Words copied.')},fb);else fb();
+}
+
+/* ---------- join, deposit, withdraw dialogs ---------- */
+function joinView(){
+ var b=S.state.bets.filter(function(x){return x.id===S.join.id})[0];
+ if(!b)return '<h2>Bet gone</h2><p>That bet is no longer open.</p><div class="mact"><button class="btn" data-act="close">Close</button></div>';
+ var bi=b.items||[{slug:b.slug,qty:1}],v=myVault().filter(function(x){return x.p.value>0}),mine=other(b.color);
+ cleanSel(S.join.sel,v);
+ var sel=selItems(S.join.sel),tot=itemsTotal(sel),ok=sel.length&&within(tot,b.value);
+ var lo=Math.ceil(b.value*(1-S.state.tol)),hi=Math.floor(b.value/(1-S.state.tol));
+ return '<h2>Join '+esc(b.creator.displayName||b.creator.name)+'’s bet</h2><div class="match" style="margin-top:6px">'+itemsCell(bi)+'<span class="val">'+num(b.value)+'</span><span class="badge '+b.color+'">'+cap(b.color)+'</span></div><p style="margin-top:12px">You will bet on <span class="badge '+mine+'">'+cap(mine)+'</span>. Pick pets worth between <b>'+num(lo)+'</b> and <b>'+num(hi)+'</b> in total.</p>'+(v.length?petCards('j',S.join.sel,v):'<div class="empty">You have no pets in your vault.</div>')+selRows('j',S.join.sel)+'<div class="tot">Your total <span class="val '+(sel.length?(ok?'okv':'badv'):'')+'">'+num(tot)+'</span>'+(sel.length&&!ok?' · not in range':'')+'</div><div class="mact"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="dojoin"'+(ok?'':' disabled')+'>Join and spin</button></div>';
+}
+function other(c){return c==='red'?'gold':'red'}
+function openJoin(id){if(!S.user){openSignin();return}S.join={id:id,sel:{}};openModal(joinView())}
+var BOT_PLACE_ID=''; /* Optional: the Tap Simulator Reborn place id. The server can also send bot.placeId, bot.userId or bot.joinUrl in /api/state. */
+function botJoinUrl(){
+ var b=S.state.bot||{};
+ if(b.joinUrl)return b.joinUrl;
+ var place=b.placeId||BOT_PLACE_ID,uid=b.userId||b.id;
+ if(place&&uid)return 'roblox://experiences/start?placeId='+encodeURIComponent(place)+'&userId='+encodeURIComponent(uid);
+ if(uid)return 'https://www.roblox.com/users/'+encodeURIComponent(uid)+'/profile';
+ return 'https://www.roblox.com/search/users?keyword='+encodeURIComponent(S.botName);
+}
+function depositView(){
+ var on=S.state.bot&&S.state.bot.online;
+ return '<h2>Deposit</h2><div class="sidebox" style="margin-top:10px"><div class="botrow"><b>'+esc(S.botName)+'</b><span class="badge '+(on?'ok':'off')+'">'+(on?'ONLINE':'OFFLINE')+'</span></div><div class="sub">'+(on?'The bot is in Tap Simulator Reborn and ready to trade.':'The bot is offline right now. Check back soon.')+'</div></div><p style="margin-top:12px">Press <b>Join</b> to open Roblox and join the bot, then trade it the pets you want to deposit. The owner adds them to your vault after the trade.</p><div class="mact"><button class="btn" data-act="close">Close</button><a class="btn gold" href="'+esc(botJoinUrl())+'" target="_blank" rel="noopener">Join</a></div>';
+}
+function openDeposit(){
+ if(!S.user){openSignin();return}
+ S.dep={bot:true};
+ openModal(depositView());
+}
+function openWithdraw(slug){
+ var have=(S.state.me&&S.state.me.vault.filter(function(v){return v.slug===slug})[0]||{qty:0}).qty;if(!have)return;
+ S.dep={slug:slug};
+ openModal('<h2>Withdraw '+esc(P(slug).name)+'</h2><p>The pet leaves your vault now. The owner sends it to you with <b>'+esc(S.botName)+'</b> in Tap Simulator Reborn. If the owner declines, it goes back to your vault.</p><label class="fl" for="dn">Amount (you have '+have+')</label><input class="inp" id="dn" type="number" min="1" max="'+have+'" value="1"><div class="err" id="derr" role="alert"></div><div class="mact"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="sendwd">Request withdrawal</button></div>');
+}
+function sendRequest(type){
+ var slug=S.dep&&S.dep.slug,qty=parseInt($('dn').value,10);
+ if(!slug){$('derr').textContent='Pick a pet first.';return}
+ if(!(qty>=1)){$('derr').textContent=err('bad_qty');return}
+ api('/api/request',{type:type,slug:slug,qty:qty}).then(function(r){
+  if(!r.ok){var d=$('derr');if(d)d.textContent=err(r.j.error);return}
+  closeModal();toast(type==='deposit'?'Deposit requested. Trade '+S.botName+' and the owner will confirm.':'Withdrawal requested. The owner will send it.');poll(true);
+ });
+}
+
+/* ---------- owner ---------- */
+function renderBot(){
+ var on=S.state.bot.online;
+ $('botBox').innerHTML='<div class="sidebox"><div class="botrow"><b>'+esc(S.botName)+'</b><span class="badge '+(on?'ok':'off')+'">'+(on?'ONLINE':'OFFLINE')+'</span></div><div class="sub" style="margin-bottom:12px">Switch it on while the bot account is in Tap Simulator Reborn and ready to trade. Players see this at the top of the site.</div><button class="btn '+(on?'':'primary')+' block" data-act="bottoggle">'+(on?'Set offline':'Set online')+'</button></div>';
+}
+function loadQueue(){
+ if(!(S.user&&S.user.admin))return Promise.resolve();
+ api('/api/admin/online').then(function(r){if(r.ok){S.onl=r.j;renderOnline()}});
+ return api('/api/admin/queue').then(function(r){if(r.ok){S.queue=r.j;renderQueue()}});
+}
+function renderOnline(){
+ var o=S.onl;if(!o||!$('onBox'))return;
+ $('onTag').textContent=o.online.length+' ONLINE • '+o.accounts+' ACCOUNTS';
+ $('onBox').innerHTML=o.online.length?o.online.map(function(u){return '<div class="rq">'+uav({id:u.id,name:u.name})+'<div class="grow"><b>'+esc(u.displayName)+'</b> <span class="sub">@'+esc(u.name)+'</span></div><span class="sub">active '+ago(u.last)+' • here since '+ago(u.since)+'</span></div>'}).join(''):'<div class="empty">Nobody is signed in right now.</div>';
+}
+function mergeChat(c){
+ if(!c)return;
+ var ids={},have={},added=0,removed=false,me=S.user&&S.user.id;
+ c.ids.forEach(function(i){ids[i]=1});
+ var kept=S.chat.filter(function(m){return ids[m.id]});
+ if(kept.length!==S.chat.length)removed=true;
+ S.chat=kept;S.chat.forEach(function(m){have[m.id]=1});
+ c.msgs.forEach(function(m){if(!have[m.id]){S.chat.push(m);have[m.id]=1;added++;if(S.chatInit&&S.view!=='chat'&&m.uid!==me)S.unseen++}});
+ S.chat.sort(function(a,b){return Number(a.id)-Number(b.id)});
+ S.chat.forEach(function(m){S.chatLast=Math.max(S.chatLast,Number(m.id))});
+ S.chatInit=true;
+ if(S.view==='chat')renderChat(false);else renderNav();
+}
+function msgHTML(m){
+ var admin=S.user&&S.user.admin,t=new Date(m.t);
+ var mod=admin?'<span class="mod"><button data-act="chatdel" data-id="'+esc(m.id)+'">Delete</button>'+(m.owner?'':'<button data-act="chatmute" data-uid="'+esc(String(m.uid))+'">Mute 1h</button>')+'</span>':'';
+ return '<div class="cm">'+uav({id:m.uid,name:m.name})+'<div class="bd"><div class="nm">'+esc(m.displayName||m.name)+(m.owner?'<span class="badge gold">OWNER</span>':'')+'<span class="tm">'+t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span>'+mod+'</div><div class="tx">'+esc(m.text)+'</div></div></div>';
+}
+function renderChat(bottom){
+ var el=$('chatList');if(!el)return;
+ var near=el.scrollHeight-el.scrollTop-el.clientHeight<90;
+ el.innerHTML=S.chat.length?S.chat.map(msgHTML).join(''):'<div class="empty">No messages yet. Say hi!</div>';
+ if(bottom||near)el.scrollTop=el.scrollHeight;
+ $('chatOn').textContent=((S.state&&S.state.online)||0)+' ONLINE';
+ $('chatForm').hidden=!S.user;$('chatSign').hidden=!!S.user;
+}
+function sendChat(){
+ var inp=$('chatIn'),text=inp.value.trim();
+ if(!text||S.chatBusy)return;
+ S.chatBusy=true;
+ api('/api/chat',{text:text}).then(function(r){
+  S.chatBusy=false;
+  if(!r.ok){toast(err(r.j.error));return}
+  inp.value='';
+  if(!S.chat.some(function(m){return m.id===r.j.msg.id}))S.chat.push(r.j.msg);
+  S.chatLast=Math.max(S.chatLast,Number(r.j.msg.id));
+  renderChat(true);
+ });
+}
+function renderQueue(){
+ var q=S.queue;if(!q)return;
+ $('qCount').textContent=q.pending.length+' PENDING';
+ $('qBox').innerHTML=q.pending.length?q.pending.map(function(r){var d=r.type==='deposit';return '<div class="rq"><span class="badge '+(d?'ok':'wait')+'">'+(d?'DEPOSIT':'WITHDRAW')+'</span>'+pimg(r.slug,'sm')+'<div class="grow"><b>'+esc(r.name)+'</b> → '+r.qty+' × '+esc(P(r.slug).name)+'<div class="sub">'+(d?'Confirm after the bot has received it. ':'Confirm after you have sent it. ')+ago(r.created)+'</div></div><button class="btn sm primary" data-act="reqok" data-id="'+esc(r.id)+'">'+(d?'Trade received':'Trade sent')+'</button><button class="btn sm" data-act="reqno" data-id="'+esc(r.id)+'">Decline</button></div>'}).join(''):'<div class="empty">Nothing waiting.</div>';
+ $('logBox').innerHTML=q.log.length?q.log.map(function(l){return '<div class="rq"><div class="grow">'+esc(l.text)+'</div><span class="sub">'+ago(l.t)+'</span></div>'}).join(''):'<div class="empty">No actions yet.</div>';
+}
+function serverStock(){var m={};S.state.stock.forEach(function(s){m[s.slug]=s.qty});return m}
+function curQty(slug,sm){return slug in S.draft?S.draft[slug]:(sm[slug]||0)}
+function renderStock(){
+ var sm=serverStock(),slugs=Object.keys(sm);Object.keys(S.draft).forEach(function(k){if(slugs.indexOf(k)<0)slugs.push(k)});
+ slugs.sort(function(a,b){return P(b).value-P(a).value});
+ $('stockBox').innerHTML=slugs.length?'<table><thead><tr><th>Pet</th><th class="rt">Value each</th><th class="rt">Amount</th><th class="rt">Total</th></tr></thead><tbody>'+slugs.map(function(s){var q=curQty(s,sm);return '<tr><td><span class="cell">'+pimg(s,'sm')+'<b>'+esc(P(s).name)+'</b></span></td><td class="rt"><span class="val">'+num(P(s).value)+'</span></td><td class="rt"><input class="inp stk" type="number" min="0" max="100000" data-slug="'+esc(s)+'" value="'+q+'" aria-label="Amount of '+esc(P(s).name)+'"></td><td class="rt"><span class="val" id="l_'+esc(s)+'">'+num(q*P(s).value)+'</span></td></tr>'}).join('')+'</tbody></table>':'<div class="empty">The House has no pets. Add the pets that are on the bot below.</div>';
+ stockTotals();
+}
+function stockTotals(){
+ var sm=serverStock(),slugs=Object.keys(sm);Object.keys(S.draft).forEach(function(k){if(slugs.indexOf(k)<0)slugs.push(k)});
+ var n=0,v=0;slugs.forEach(function(s){var q=curQty(s,sm);n+=q;v+=q*P(s).value});
+ var dirty=Object.keys(S.draft).some(function(s){return S.draft[s]!==(sm[s]||0)});
+ $('stockTot').textContent=n+(n===1?' pet':' pets')+' • total value ◆ '+num(v);
+ $('stockSave').disabled=!dirty;
+}
+function renderOwnerAll(){renderBot();renderStock();renderQueue()}
+function petByName(n){n=String(n).trim().toLowerCase();var l=S.vals.pets.filter(function(p){return p.value>0&&p.name.toLowerCase()===n});return l[0]||null}
+
+/* ---------- polling ---------- */
+function poll(force){
+ if(S.spinning&&!force)return Promise.resolve();
+ return api('/api/state?after='+S.chatLast).then(function(r){
+  if(!r.ok){if(r.status===0||(r.j&&r.j.error==='no_server'))setOffline(true);return}
+  setOffline(false);
+  var j=r.j,sig=JSON.stringify([j.bets,j.results,j.stock,j.me,j.bot]);
+  var changed=sig!==S.sig;S.sig=sig;
+  notifyResults(j.results);S.state=j;S.botName=j.botName||S.botName;
+  mergeChat(j.chat);
+  if(changed||force)renderLive();
+  if(S.view==='owner')loadQueue();
+ });
+}
+
+/* ---------- events ---------- */
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='chatIn'){e.preventDefault();sendChat()}});
+document.addEventListener('click',function(e){
+ if(e.target===$('modal')){closeModal();return}
+ var t=e.target.closest('[data-act]');if(!t)return;
+ var a=t.dataset.act,id=t.dataset.id,slug=t.dataset.slug;
+ if(a==='signin')openSignin();
+ else if(a==='signout')signOut();
+ else if(a==='close')closeModal();
+ else if(a==='find')find();
+ else if(a==='back'){auth.step='name';auth.err='';paint()}
+ else if(a==='copy')copyWords();
+ else if(a==='newwords')start(auth.name);
+ else if(a==='verify')verify();
+ else if(a==='mode'){S.mode=t.dataset.mode;renderBuilder()}
+ else if(a==='color'){S.color=t.dataset.color;renderBuilder()}
+ else if(a==='pick'||a==='selplus')adjust(t.dataset.ctx,slug,1);
+ else if(a==='selminus')adjust(t.dataset.ctx,slug,-1);
+ else if(a==='selclear'){if(t.dataset.ctx==='j'){S.join.sel={};$('mbody').innerHTML=joinView()}else{S.sel={};renderBuilder()}}
+ else if(a==='playhouse'){if(!S.spinning){var hi=selItems(S.sel);if(hi.length)api('/api/bet/house',{items:hi,color:S.color}).then(function(r){if(r.ok)S.sel={};handleSpin(r)})}}
+ else if(a==='postbet'){var pi=selItems(S.sel);if(pi.length)api('/api/bet/create',{items:pi,color:S.color}).then(function(r){if(!r.ok){toast(err(r.j.error));return}S.sel={};toast('Bet posted. Waiting for a player to join.');poll(true)})}
+ else if(a==='cancelbet')api('/api/bet/cancel',{id:id}).then(function(r){toast(r.ok?'Bet cancelled. Your pets are back in your vault.':err(r.j.error));poll(true)});
+ else if(a==='join')openJoin(id);
+ else if(a==='dojoin'){if(S.join&&!S.spinning){var ji=selItems(S.join.sel);if(ji.length)api('/api/bet/join',{id:S.join.id,items:ji}).then(handleSpin)}}
+ else if(a==='chatsend')sendChat();
+ else if(a==='chatdel')api('/api/admin/chat/delete',{id:id}).then(function(){S.chat=S.chat.filter(function(m){return m.id!==id});renderChat(false)});
+ else if(a==='chatmute')api('/api/admin/mute',{uid:t.dataset.uid,minutes:60}).then(function(r){toast(r.ok?'Muted for 1 hour.':err(r.j.error))});
+ else if(a==='deposit')openDeposit();
+ else if(a==='withdraw')openWithdraw(slug);
+ else if(a==='sendwd')sendRequest('withdraw');
+ else if(a==='cancelreq')api('/api/request/cancel',{id:id}).then(function(r){toast(r.ok?'Request cancelled.':err(r.j.error));poll(true)});
+ else if(a==='vtier'){S.vtier=t.dataset.tier;S.vshown=40;renderValues()}
+ else if(a==='vmore'){S.vshown+=40;renderValues()}
+ else if(a==='bottoggle')api('/api/admin/bot',{online:!S.state.bot.online}).then(function(r){if(r.ok){S.state.bot=r.j.bot;renderLive()}else toast(err(r.j.error))});
+ else if(a==='reqok'||a==='reqno')api('/api/admin/request',{id:id,action:a==='reqok'?'approve':'decline'}).then(function(r){toast(r.ok?(a==='reqok'?'Confirmed.':'Declined.'):err(r.j.error));poll(true)});
+ else if(a==='give'){
+  var p=petByName($('gp').value),qty=parseInt($('gq').value,10);
+  if(!p){toast('Pick a pet name from the list.');return}
+  api('/api/admin/credit',{username:$('gu').value.trim(),slug:p.slug,qty:qty}).then(function(r){toast(r.ok?'Gave '+qty+' × '+p.name+'.':err(r.j.error));if(r.ok){loadQueue();poll(true)}});
+ }
+ else if(a==='stockadd'){
+  var p2=petByName($('sa').value),n2=parseInt($('sn').value,10);
+  if(!p2){toast('Pick a pet name from the list.');return}
+  if(!(n2>=1)){toast(err('bad_qty'));return}
+  S.draft[p2.slug]=curQty(p2.slug,serverStock())+n2;$('sa').value='';renderStock();
+ }
+ else if(a==='stocksave'){
+  var sm=serverStock(),set={};Object.keys(S.draft).forEach(function(s){if(S.draft[s]!==(sm[s]||0))set[s]=S.draft[s]});
+  api('/api/admin/stock',{set:set}).then(function(r){if(!r.ok){toast(err(r.j.error));return}S.draft={};S.state.stock=r.j.stock;toast('House stock saved.');renderLive();loadQueue();poll(true)});
+ }
+});
+document.addEventListener('input',function(e){
+ var t=e.target;if(!t)return;
+ if(t.id==='uname')auth.name=t.value;
+ else if(t.id==='vq'){S.vq=t.value;S.vshown=40;renderValues()}
+ else if(t.classList&&t.classList.contains('stk')){
+  var n=parseInt(t.value,10);if(isNaN(n)||n<0)n=0;if(n>100000)n=100000;
+  S.draft[t.dataset.slug]=n;var l=$('l_'+t.dataset.slug);if(l)l.textContent=num(n*P(t.dataset.slug).value);stockTotals();
+ }
+});
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='vsort'){S.vsort=e.target.value;renderValues()}});
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&!$('modal').hidden)closeModal();
+ else if(e.key==='Enter'&&e.target&&e.target.id==='uname'){e.preventDefault();find()}
+});
+window.addEventListener('hashchange',route);
+
+/* ---------- start ---------- */
+function boot(){
+ renderAuth();renderNav();renderBotTop();renderLive();
+ Promise.all([loadValues(),api('/api/me')]).then(function(x){
+  var me=x[1];
+  if(me.ok){
+   setOffline(false);
+   if(me.j.user)S.user=me.j.user;
+   else if(S.token){S.token=null;lset('ls_token',null)}
+   S.botName=me.j.botName||S.botName;
+  }else if(me.status===0||(me.j&&me.j.error==='no_server'))setOffline(true);
+  S.loaded=true;
+  return poll(true);
+ }).then(function(){renderAll();route()});
+ setInterval(function(){if(document.visibilityState==='visible')poll()},3000);
+ setInterval(function(){if(document.visibilityState==='visible')loadValues()},120000);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){poll();loadValues()}});
+}
+boot();
+})();
+</script>
+</body>
+</html>
